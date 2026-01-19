@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AR Deneyimi</title>
+
+    <!-- model-viewer -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg-dark: #0f0f1a;
+            --bg-card: #1a1a2e;
+            --text: #ffffff;
+            --text-muted: #a1a1aa;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 70%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff 0%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 4vw, 1.25rem);
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        /* 3D Viewer */
+        .viewer-wrapper {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 25px 80px rgba(99, 102, 241, 0.2),
+                        0 0 0 1px rgba(255,255,255,0.05);
+        }
+
+        model-viewer {
+            width: 100%;
+            height: 350px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #1e1e32 0%, #16162a 100%);
+            --poster-color: transparent;
+        }
+
+        @media (min-width: 600px) {
+            model-viewer {
+                height: 450px;
+            }
+        }
+
+        /* AR Button - Main CTA */
+        .ar-cta {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        .ar-button-main {
+            background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 18px 32px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.4);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .ar-button-main:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(99, 102, 241, 0.5);
+        }
+
+        .ar-button-main:active {
+            transform: translateY(-1px);
+        }
+
+        .ar-button-main svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* model-viewer icindeki AR butonu */
+        .ar-button-viewer {
+            background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Instructions */
+        .instructions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .step {
+            background: var(--bg-card);
+            padding: 20px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .step-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .step-desc {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        /* Device badge */
+        .device-support {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: rgba(255,255,255,0.05);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Pulse animation for AR button */
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 10px 40px rgba(99, 102, 241, 0.4); }
+            50% { box-shadow: 0 10px 60px rgba(99, 102, 241, 0.6); }
+        }
+
+        .ar-button-main {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Loading state */
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 15, 26, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            opacity: 1;
+            transition: opacity 0.3s;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(99, 102, 241, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer note */
+        .footer-note {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <div class="content">
+            <div class="logo">🪄</div>
+            <h1>AR Deneyimi</h1>
+            <p class="subtitle">3D modeli kameranizla gercek ortaminiza yerlestirin ve canli olarak goruntuleyin</p>
+
+            <div class="viewer-wrapper">
+                <model-viewer
+                    id="viewer"
+                    src="models/object_0.glb"
+                    alt="3D Model"
+                    ar
+                    ar-modes="webxr scene-viewer quick-look"
+                    ar-scale="auto"
+                    camera-controls
+                    touch-action="pan-y"
+                    auto-rotate
+                    rotation-per-second="30deg"
+                    shadow-intensity="1"
+                    shadow-softness="0.8"
+                    exposure="1.1"
+                    environment-image="neutral"
+                    camera-orbit="45deg 55deg 2.5m"
+                    min-camera-orbit="auto auto auto"
+                    max-camera-orbit="auto auto auto"
+                    interaction-prompt="none"
+                >
+                    <button slot="ar-button" class="ar-button-viewer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                        AR Baslat
+                    </button>
+
+                    <div class="loading-overlay" id="loader">
+                        <div class="spinner"></div>
+                    </div>
+                </model-viewer>
+            </div>
+
+            <div class="ar-cta">
+                <button class="ar-button-main" id="arButton" onclick="activateAR()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2"/>
+                        <path d="M8 21h8"/>
+                        <path d="M12 17v4"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    Kamerayi Ac ve AR Baslat
+                </button>
+            </div>
+
+            <div class="device-support">
+                <div class="badge">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 1h-8A2.5 2.5 0 005 3.5v17A2.5 2.5 0 007.5 23h8a2.5 2.5 0 002.5-2.5v-17A2.5 2.5 0 0015.5 1zm-4 21c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5-4H7V4h9v14z"/></svg>
+                    iOS & Android
+                </div>
+                <div class="badge">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    WebXR Destekli
+                </div>
+            </div>
+
+            <div class="instructions">
+                <div class="step">
+                    <div class="step-icon">📱</div>
+                    <div class="step-title">1. Butona Tikla</div>
+                    <div class="step-desc">AR Baslat butonuna dokun</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">📷</div>
+                    <div class="step-title">2. Kamera Izni</div>
+                    <div class="step-desc">Kamera erisimi ver</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">👆</div>
+                    <div class="step-title">3. Yerlestir</div>
+                    <div class="step-desc">Yere dokunarak modeli yerlestir</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">🔄</div>
+                    <div class="step-title">4. Kesfet</div>
+                    <div class="step-desc">Etrafinda dolasarak incele</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="footer-note">Mobil cihazdan en iyi deneyimi yasarsiniz</div>
+
+    <script>
+        const modelViewer = document.getElementById('viewer');
+        const loader = document.getElementById('loader');
+        const arButton = document.getElementById('arButton');
+
+        // Model yuklendiginde
+        modelViewer.addEventListener('load', () => {
+            loader.classList.add('hidden');
+        });
+
+        // AR destegi kontrolu
+        modelViewer.addEventListener('ar-status', (event) => {
+            console.log('AR Status:', event.detail.status);
+        });
+
+        // Ana AR butonuna tiklandiginda
+        function activateAR() {
+            // model-viewer'in AR ozelligini tetikle
+            if (modelViewer.canActivateAR) {
+                modelViewer.activateAR();
+            } else {
+                // AR desteklenmiyorsa uyari goster
+                alert('AR destegi icin:\n\n• Mobil cihaz kullanin (telefon/tablet)\n• iOS Safari veya Android Chrome\n• HTTPS baglanti gerekli');
+            }
+        }
+
+        // Sayfa yuklendiginde AR destegini kontrol et
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                if (!modelViewer.canActivateAR) {
+                    arButton.innerHTML = `
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/>
+                            <path d="M8 21h8"/>
+                            <path d="M12 17v4"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        3D Modeli Incele
+                    `;
+                    arButton.style.animation = 'none';
+                }
+            }, 1000);
+        });
+    </script>
+
+</body>
+</html>
